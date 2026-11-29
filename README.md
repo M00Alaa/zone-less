@@ -61,36 +61,42 @@ npm run serve:static    # serve the production build locally on :4200
 **After the first deploy:** if the production URL is not `https://zone-less.vercel.app`, update `siteUrl` in
 `src/app/data/site.config.json` **and** the two URLs in the JSON-LD block in `src/index.html`, then redeploy.
 
-## Contact form endpoint
+## Languages & themes
 
-The form lives in `src/app/pages/contact.ts`.
+- **English (default) at `/`, Arabic at `/ar/...`.** Both languages are prerendered (20 static routes), each page
+  ships `lang`/`dir`, a canonical URL and `hreflang` alternates (en, ar, x-default); `sitemap.xml` lists both.
+  A route guard (`app.routes.ts`) sets the language before render; `core/i18n.service.ts` exposes `t()`, `ui()`
+  and `link()`. Interface copy is in `src/app/data/ui.ts`, content in `profile.ts` as `{ en, ar }` values.
+- **Arabic layout:** full RTL via logical CSS properties, IBM Plex Sans Arabic (self-hosted 400/600, loaded only
+  when Arabic glyphs are present), mirrored arrows, Arabic glyphs in the decrypt effect.
+- **Dark (default) / light** via `<html data-theme>`; tokens at the top of `styles.scss`. Toggle uses a circular
+  View Transition where supported.
+- **Persistence without flash:** the inline script in `index.html` reads `zl:theme` / `zl:lang` from localStorage
+  before first paint, applies the theme, and redirects once if the saved language differs from the URL.
+- `vercel.json` rewrites unknown `/ar/*` URLs to the Arabic 404 page.
 
-- **No endpoint (default):** submitting opens the visitor's email app with a pre-filled draft to
-  mohamedalaa.ng@gmail.com (mailto fallback). Nothing is sent automatically.
-- **With an endpoint:** set `contactFormEndpoint` in `src/app/data/site.config.json`, for example with Formspree:
-  1. Create a free form at <https://formspree.io> using mohamedalaa.ng@gmail.com.
-  2. Copy the endpoint, e.g. `https://formspree.io/f/abcdwxyz`.
-  3. Put it in `site.config.json` → `"contactFormEndpoint": "https://formspree.io/f/abcdwxyz"`, then rebuild.
+## Contact form
 
-  The form POSTs JSON (`name`, `email`, `company`, `message`, `_subject`) with `Accept: application/json`. Any
-  Formspree-compatible service (Getform, Basin, FormSubmit…) works. A `_gotcha` honeypot field filters bots.
+The form (`src/app/pages/contact.ts`) POSTs JSON to **Web3Forms** (`contactForm` in `site.config.json`: endpoint,
+public access key, subject). Messages arrive at mohamedalaa.ng@gmail.com. The key is public by design. A `botcheck`
+honeypot filters bots; if the request fails the visitor gets the address plus a pre-filled mailto link.
 
 ## Content
 
 All content is in **`src/app/data/profile.ts`**: the 9 projects (exactly as on the CV), the archive, experience,
-skills, stats and the three case studies. Everything comes from the CV and the previous portfolio. Nothing is
-invented. The old Ad-Build demo link (adbuild-fe.vercel.app) returns 404, so it is listed in the archive as
-"Demo offline" without a link.
+skills, stats and the three case studies, in English and Arabic. Nothing is invented. Projects whose site is broken
+keep their entry but get **no link**: TCSO (content API returns 406), Arbon (API down), Ad-Build (404), Toro
+Logistics (TLS error / 500).
+
+## Images
+
+- Screenshots: `public/images/work/<name>-{640,1280,1920}.webp`, referenced by base path (`image` fields in
+  `profile.ts`); the loader in `app.config.ts` adds the width. Portrait: `public/images/mohamed-alaa-{480,960}.webp`.
+- Regenerate from the PNG sources (default `../zone-less-assets`): `python3 scripts/make-shots.py`.
+- El-Eshaam is internal software: its case study shows confidential placeholders on purpose.
 
 ## TODO (Mohamed)
 
-- [ ] **Real screenshots**: case-study frames (`/work/vult`, `/work/mawhoob`, `/work/el-eshaam`; four each) and the
-      project cards still show generated placeholders. Look for `TODO(screenshot)` in the code. Export WebP around
-      1600 px wide and anonymise El-Eshaam data.
-- [ ] **Photo**: the About page has a placeholder slot (`TODO(photo)` in `pages/about.ts`). Add a real photo to
-      `public/images/mohamed-alaa.webp` (600×750, under 80 KB).
-- [ ] **Form endpoint**: create a Formspree form and set `contactFormEndpoint` (see above).
-- [ ] **Domain / URL**: confirm the final Vercel URL and update `siteUrl` + JSON-LD (see Deploy).
 - [ ] Optional: a short quote from a manager or client, but only a real one.
 - [ ] Optional: point the old `operative-os.vercel.app` to this site.
 

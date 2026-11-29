@@ -1,12 +1,11 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
 import { CASE_STUDIES } from './data/profile';
 
-// Everything is prerendered to static HTML at build time (outputMode: "static").
+const slugs = async () => CASE_STUDIES.map((c) => ({ slug: c.slug }));
+
+// Everything is prerendered to static HTML at build time (outputMode: "static"), in both languages.
 export const serverRoutes: ServerRoute[] = [
-  {
-    path: 'work/:slug',
-    renderMode: RenderMode.Prerender,
-    getPrerenderParams: async () => CASE_STUDIES.map((c) => ({ slug: c.slug })),
-  },
+  { path: 'work/:slug', renderMode: RenderMode.Prerender, getPrerenderParams: slugs },
+  { path: 'ar/work/:slug', renderMode: RenderMode.Prerender, getPrerenderParams: slugs },
   { path: '**', renderMode: RenderMode.Prerender },
 ];

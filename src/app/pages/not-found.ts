@@ -3,26 +3,30 @@ import { RouterLink } from '@angular/router';
 import { Meta } from '@angular/platform-browser';
 import { Icon } from '../shared/icon';
 import { SeoService } from '../core/seo.service';
+import { I18n } from '../core/i18n.service';
 
 @Component({
   selector: 'app-not-found',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, Icon],
   template: `
+    @let ui = i.ui().notFound;
     <section class="container page-head not-found">
-      <p class="mono accent">error NG404: route not found</p>
-      <h1 class="page-title">This page compiled to nothing.</h1>
-      <p class="section__lead">The link may be old. Everything that matters is one click away.</p>
+      <p class="mono accent"><span dir="ltr">error NG404: route not found</span></p>
+      <h1 class="page-title">{{ ui.title }}</h1>
+      <p class="section__lead">{{ ui.lead }}</p>
       <div class="hero__cta">
-        <a routerLink="/" class="btn btn--primary"><app-icon name="back" /> Home</a>
-        <a routerLink="/work" class="btn btn--ghost">View work</a>
+        <a [routerLink]="i.link('/')" class="btn btn--primary"><app-icon name="back" /> {{ ui.home }}</a>
+        <a [routerLink]="i.link('/work')" class="btn btn--ghost">{{ i.ui().common.viewWork }}</a>
       </div>
     </section>
   `,
 })
 export class NotFoundPage {
+  protected readonly i = inject(I18n);
   constructor() {
-    inject(SeoService).set({ title: 'Page not found', description: 'This page does not exist.', path: '/404' });
+    const seo = this.i.ui().seo.notFound;
+    inject(SeoService).set({ title: seo.title, description: seo.description, path: '/404' });
     inject(Meta).updateTag({ name: 'robots', content: 'noindex' });
   }
 }

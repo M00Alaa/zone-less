@@ -14,6 +14,8 @@ const PATHS = {
   globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z',
   lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
   image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9.5h.01',
+  sun: 'M12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4',
+  moon: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',
 } as const;
 
 const BRANDS = {
@@ -30,7 +32,7 @@ export type IconName = keyof typeof PATHS | keyof typeof BRANDS;
 @Component({
   selector: 'app-icon',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'icon', 'aria-hidden': 'true' },
+  host: { class: 'icon', 'aria-hidden': 'true', '[class.icon--flip]': 'flip()' },
   template: `
     <svg viewBox="0 0 24 24" [attr.width]="size()" [attr.height]="size()" focusable="false">
       @if (brand()) {
@@ -45,6 +47,8 @@ export class Icon {
   readonly name = input.required<IconName>();
   readonly size = input(18);
   protected readonly brand = computed(() => this.name() in BRANDS);
+  /** Direction-aware icons mirror in RTL (see styles.scss). */
+  protected readonly flip = computed(() => this.name() === 'arrow' || this.name() === 'back');
   protected readonly d = computed(() => {
     const n = this.name();
     return n in BRANDS ? BRANDS[n as keyof typeof BRANDS] : PATHS[n as keyof typeof PATHS];

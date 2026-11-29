@@ -2,6 +2,9 @@ import { Directive, ElementRef, Renderer2, afterNextRender, inject, input } from
 import { motionAllowed } from '../core/motion';
 
 const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<>/{}[]#$%&*+=';
+/** Arabic text scrambles with Arabic letters so the letters keep joining naturally (RTL). */
+const GLYPHS_AR = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي';
+const ARABIC = /[\u0600-\u06FF]/;
 
 /**
  * "Decrypt" reveal: random glyphs settle into the real text.
@@ -22,7 +25,8 @@ export class Decrypt {
 
     afterNextRender(() => {
       if (!allowed) return;
-      const text = host.textContent ?? '';
+      const text = (host.textContent ?? '').trim();
+      const glyphs = ARABIC.test(text) ? GLYPHS_AR : GLYPHS;
       const overlay = r.createElement('span') as HTMLSpanElement;
       overlay.className = 'decrypt__overlay';
       overlay.setAttribute('aria-hidden', 'true');
@@ -40,7 +44,7 @@ export class Decrypt {
         let out = '';
         for (let i = 0; i < text.length; i++) {
           const ch = text[i];
-          out += i < settled || ch === ' ' ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+          out += i < settled || ch === ' ' ? ch : glyphs[(Math.random() * glyphs.length) | 0];
         }
         overlay.textContent = out;
         if (p < 1) requestAnimationFrame(frame);

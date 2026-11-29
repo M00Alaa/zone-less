@@ -3,6 +3,7 @@ import { ProjectCard } from '../shared/project-card';
 import { Reveal } from '../shared/reveal';
 import { Icon } from '../shared/icon';
 import { SeoService } from '../core/seo.service';
+import { I18n } from '../core/i18n.service';
 import { ARCHIVE, PROJECTS, ProjectKind } from '../data/profile';
 
 type Filter = 'all' | ProjectKind;
@@ -12,22 +13,21 @@ type Filter = 'all' | ProjectKind;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ProjectCard, Reveal, Icon],
   template: `
+    @let ui = i.ui().work;
     <section class="container page-head">
-      <p class="eyebrow">Work</p>
-      <h1 class="page-title">Nine projects, <span class="accent">all real, all shipped</span></h1>
-      <p class="section__lead">
-        SaaS platforms and dashboards first, then the public websites. Case studies for the products I owned end to end.
-      </p>
-      <div class="filters" role="group" aria-label="Filter projects">
-        @for (f of filters; track f.id) {
-          <button type="button" class="chip" [class.is-active]="filter() === f.id" [attr.aria-pressed]="filter() === f.id" (click)="filter.set(f.id)">
-            {{ f.label }} <span class="chip__count">{{ count(f.id) }}</span>
+      <p class="eyebrow">{{ ui.eyebrow }}</p>
+      <h1 class="page-title">{{ ui.titleA }}<span class="accent">{{ ui.titleB }}</span></h1>
+      <p class="section__lead">{{ ui.lead }}</p>
+      <div class="filters" role="group" [attr.aria-label]="ui.filtersAria">
+        @for (f of filters; track f) {
+          <button type="button" class="chip" [class.is-active]="filter() === f" [attr.aria-pressed]="filter() === f" (click)="filter.set(f)">
+            {{ ui.filters[f] }} <span class="chip__count">{{ count(f) }}</span>
           </button>
         }
       </div>
     </section>
 
-    <section class="container section section--tight" aria-label="Projects">
+    <section class="container section section--tight" [attr.aria-label]="ui.projectsAria">
       <div class="grid-cards">
         @for (project of visible(); track project.slug) {
           <app-project-card [project]="project" />
@@ -37,22 +37,22 @@ type Filter = 'all' | ProjectKind;
 
     <section class="container section" aria-labelledby="archive-title">
       <header class="section__head" appReveal>
-        <p class="eyebrow">Archive</p>
-        <h2 id="archive-title" class="section__title">Also shipped</h2>
-        <p class="section__lead">Earlier freelance builds, mostly marketing and brochure sites.</p>
+        <p class="eyebrow">{{ ui.archiveEyebrow }}</p>
+        <h2 id="archive-title" class="section__title">{{ ui.archiveTitle }}</h2>
+        <p class="section__lead">{{ ui.archiveLead }}</p>
       </header>
       <ul class="archive" appReveal>
         @for (a of archive; track a.name) {
           <li class="archive__row">
             <span class="archive__name">{{ a.name }}</span>
-            <span class="archive__note">{{ a.note }}</span>
-            <span class="archive__stack mono">{{ a.stack }}</span>
+            <span class="archive__note">{{ i.t(a.note) }}</span>
+            <span class="archive__stack mono" dir="ltr">{{ a.stack }}</span>
             @if (a.url) {
               <a class="archive__link" [href]="a.url" target="_blank" rel="noopener">
-                Visit<span class="sr-only"> {{ a.name }} (opens in a new tab)</span> <app-icon name="external" [size]="15" />
+                {{ i.ui().common.visit }}<span class="sr-only"> {{ a.name }} {{ i.ui().common.newTab }}</span> <app-icon name="external" [size]="15" />
               </a>
             } @else {
-              <span class="archive__link archive__link--off">{{ a.linkStatus }}</span>
+              <span class="archive__link" aria-hidden="true"></span>
             }
           </li>
         }
@@ -61,12 +61,9 @@ type Filter = 'all' | ProjectKind;
   `,
 })
 export class WorkPage {
+  protected readonly i = inject(I18n);
   protected readonly filter = signal<Filter>('all');
-  protected readonly filters: readonly { id: Filter; label: string }[] = [
-    { id: 'all', label: 'All' },
-    { id: 'saas', label: 'SaaS & dashboards' },
-    { id: 'website', label: 'Websites' },
-  ];
+  protected readonly filters: readonly Filter[] = ['all', 'saas', 'website'];
   protected readonly visible = computed(() =>
     this.filter() === 'all' ? PROJECTS : PROJECTS.filter((p) => p.kind === this.filter()),
   );
@@ -77,11 +74,7 @@ export class WorkPage {
   }
 
   constructor() {
-    inject(SeoService).set({
-      title: 'Work',
-      description:
-        'Nine Angular projects by Mohamed Alaa: Vult, Mawhoob, Pure Consulting, Zamalek Sports Academy, TCSO, Be-Cake, Discovery and more, with case studies.',
-      path: '/work',
-    });
+    const seo = this.i.ui().seo.work;
+    inject(SeoService).set({ title: seo.title, description: seo.description, path: '/work' });
   }
 }

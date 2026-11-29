@@ -1,85 +1,79 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Reveal } from '../shared/reveal';
 import { Icon } from '../shared/icon';
+import { Tilt } from '../shared/tilt';
 import { SeoService } from '../core/seo.service';
+import { I18n } from '../core/i18n.service';
 import { PROFILE, SITE } from '../data/profile';
 
 @Component({
   selector: 'app-about',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Reveal, Icon],
+  imports: [RouterLink, Reveal, Icon, Tilt, NgOptimizedImage],
   template: `
+    @let ui = i.ui().about;
     <section class="container page-head about">
       <div class="about__copy">
-        <p class="eyebrow">About</p>
-        <h1 class="page-title">I make complicated workflows <span class="accent">easy to use</span></h1>
-        <p class="section__lead">
-          Sometimes that means starting a frontend from scratch; other times it means rebuilding an existing application
-          or adding new features without breaking what is already there.
-        </p>
+        <p class="eyebrow">{{ ui.eyebrow }}</p>
+        <h1 class="page-title">{{ ui.titleA }}<span class="accent">{{ ui.titleB }}</span></h1>
+        <p class="section__lead">{{ ui.lead }}</p>
+        <p>{{ ui.p1 }}</p>
         <p>
-          My main tools are Angular, TypeScript and RxJS, applied to SaaS platforms, enterprise applications, management
-          dashboards and business workflows. I work closely with backend developers, designers and product people to turn
-          requirements into clear, reusable interfaces, in English and Arabic (RTL).
-        </p>
-        <p>
-          I’m currently a Frontend Developer at Amasi Tech, working remotely for a Saudi-based company, and I’m
-          <strong>available for new remote roles</strong> with teams anywhere. I’m based in {{ p.location }}
-          ({{ p.timezone }}).
+          {{ ui.p2a }}<strong>{{ ui.p2strong }}</strong>{{ i.fill(ui.p2b, { location: i.t(p.location), tz: p.timezone }) }}
         </p>
         <div class="hero__cta">
-          <a routerLink="/experience" class="btn btn--primary">See my experience <app-icon name="arrow" /></a>
-          <a [href]="cv" class="btn btn--ghost" download><app-icon name="download" /> Download CV</a>
+          <a [routerLink]="i.link('/experience')" class="btn btn--primary">{{ ui.seeExperience }} <app-icon name="arrow" /></a>
+          <a [href]="cv" class="btn btn--ghost" download><app-icon name="download" /> {{ i.ui().common.downloadCv }}</a>
         </div>
       </div>
 
-      <figure class="photo-slot card" appReveal>
-        <!-- TODO(photo): add a real, professional photo at public/images/mohamed-alaa.webp (600x750, WebP, < 80 KB)
-             and replace this placeholder with:
-             <img ngSrc="/images/mohamed-alaa.webp" width="600" height="750" alt="Mohamed Alaa" priority /> -->
-        <div class="photo-slot__frame" aria-hidden="true">
-          <span class="photo-slot__initials">MA</span>
-          <span class="photo-slot__scan"></span>
+      <figure class="photo-slot card" appTilt>
+        <!-- Portrait: public/images/mohamed-alaa-{480,960}.webp (4:5). Regenerate with scripts/make-shots.py. -->
+        <div class="photo-slot__frame">
+          <img
+            class="photo-slot__img"
+            [ngSrc]="p.photo"
+            ngSrcset="480w, 960w"
+            sizes="(max-width: 860px) 80vw, 400px"
+            width="960"
+            height="1200"
+            [loaderParams]="{ fallback: 960 }"
+            [alt]="i.t(p.name)"
+            priority
+          />
+          <span class="photo-slot__scan" aria-hidden="true"></span>
         </div>
-        <figcaption class="mono">{{ p.name }} · {{ p.role }}</figcaption>
+        <figcaption class="mono">{{ i.t(p.name) }} · {{ i.t(p.role) }}</figcaption>
+        <span class="spotlight" aria-hidden="true"></span>
       </figure>
     </section>
 
     <section class="container section" aria-labelledby="facts-title">
-      <h2 id="facts-title" class="sr-only">Quick facts</h2>
+      <h2 id="facts-title" class="sr-only">{{ ui.factsTitle }}</h2>
       <dl class="facts facts--grid" appReveal>
-        <div><dt>Focus</dt><dd>Angular frontends for SaaS & enterprise</dd></div>
-        <div><dt>Experience</dt><dd>3+ years in production</dd></div>
-        <div><dt>Working mode</dt><dd>Remote since 2023</dd></div>
-        <div><dt>Time zone</dt><dd>Cairo, {{ p.timezone }}</dd></div>
-        <div><dt>Languages</dt><dd>English (fluent), Arabic (native)</dd></div>
-        <div><dt>Education</dt><dd>B.Sc. Computer Science, Menoufia University (2024)</dd></div>
+        @for (f of ui.facts; track f.label) {
+          <div><dt>{{ f.label }}</dt><dd>{{ f.value }}</dd></div>
+        }
       </dl>
     </section>
 
     <section class="container section" aria-labelledby="name-title">
       <div class="card zone-note" appReveal>
-        <h2 id="name-title" class="h3 mono"><span class="accent">zone</span>-less?</h2>
-        <p>
-          This site runs on Angular 22 with no zone.js: change detection is driven entirely by signals. It’s also how I
-          work: no zones, no borders. I’ve been working remotely with a Saudi-based team since January 2025, and I’m
-          ready to do the same for yours.
-        </p>
+        <h2 id="name-title" class="h3 mono"><span dir="ltr"><span class="accent">zone</span>-less?</span></h2>
+        <p>{{ ui.zoneText }}</p>
       </div>
     </section>
   `,
 })
 export class AboutPage {
+  protected readonly i = inject(I18n);
   protected readonly p = PROFILE;
   protected readonly cv = SITE.cvPath;
 
   constructor() {
-    inject(SeoService).set({
-      title: 'About',
-      description:
-        'Mohamed Alaa is an Angular frontend developer in Cairo (UTC+2), working remotely with a Saudi-based company and available for new remote roles.',
-      path: '/about',
-    });
+    const seo = this.i.ui().seo.about;
+    inject(SeoService).set({ title: seo.title, description: seo.description, path: '/about' });
   }
 }

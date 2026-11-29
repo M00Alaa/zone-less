@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <title>Mohamed Alaa — Angular Frontend Developer (Remote, UTC+2)</title>
@@ -8,7 +8,7 @@
   <meta name="description" content="Angular frontend developer with 3+ years in production (Angular 12 to the latest release). SaaS and enterprise frontends, built from scratch or rebuilt. Based in Cairo, available now for remote roles.">
   <meta name="author" content="Mohamed Alaa">
   <meta name="theme-color" content="#060b18">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="dark light">
 
   <meta property="og:site_name" content="Mohamed Alaa — Angular Frontend Developer">
   <meta property="og:locale" content="en_US">
@@ -27,11 +27,25 @@
   <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 
   <script>
-    /* Runs before first paint: decides motion + first-visit intro. Tiny, no dependencies. */
+    /* Runs before first paint: theme, language, motion + first-visit intro. Tiny, no dependencies. */
     (function () {
-      var d = document.documentElement, reduce = false, seen = true;
+      var d = document.documentElement, ls = null, reduce = false, seen = true;
+      try { ls = window.localStorage; } catch (e) {}
+      var get = function (k) { try { return ls && ls.getItem(k); } catch (e) { return null; } };
+      /* Language: the URL decides (/ar = Arabic). A saved choice that differs redirects once. */
+      var path = location.pathname, isAr = /^\/ar(\/|$)/.test(path), want = get('zl:lang');
+      if (want === 'ar' && !isAr) { location.replace('/ar' + (path === '/' ? '' : path) + location.search + location.hash); }
+      else if (want === 'en' && isAr) { location.replace((path.replace(/^\/ar/, '') || '/') + location.search + location.hash); }
+      d.lang = isAr ? 'ar' : 'en';
+      d.dir = isAr ? 'rtl' : 'ltr';
+      /* Theme: dark by default, light if chosen before. */
+      var theme = get('zl:theme') === 'light' ? 'light' : 'dark';
+      d.setAttribute('data-theme', theme);
+      d.style.colorScheme = theme;
+      if (theme === 'light') { var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = '#f5f7fb'; }
       try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-      try { seen = localStorage.getItem('zl:intro') === '1'; if (!seen) localStorage.setItem('zl:intro', '1'); } catch (e) {}
+      seen = !ls || get('zl:intro') === '1';
+      if (!seen) { try { ls.setItem('zl:intro', '1'); } catch (e) {} }
       d.classList.add('js');
       if (!reduce) d.classList.add('motion');
       if (!reduce && !seen) {
@@ -70,7 +84,7 @@
 <body>
   <!-- First-visit intro: ~0.9s "compile" that collapses into the hero. Skippable (any key / click),
        never shown again after the first visit, never shown with prefers-reduced-motion. Pure CSS. -->
-  <div class="boot" aria-hidden="true">
+  <div class="boot" aria-hidden="true" dir="ltr">
     <div class="boot__inner">
       <p class="boot__line"><span class="boot__ok">$</span> ng build --configuration=production</p>
       <p class="boot__line">✓ zone.js <span class="boot__dim">not found (by design)</span></p>
